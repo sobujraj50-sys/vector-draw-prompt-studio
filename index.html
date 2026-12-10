@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ভেক্টর ড্র প্রম্পট স্টুডিও</title>
+<meta name="claude:search" content="A prompt generator for making hand-drawable flat vector reference images with AI, to redraw manually in Adobe Illustrator for Adobe Stock. Pick one of eleven design categories, a topic, style, difficulty and layout, then copy detailed English prompts with a step-by-step drawing guide. Also has a saved prompt library, a pre-upload checklist and a seasonal upload calendar. Bengali interface on a graph-paper style page.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2a62ff">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Sora:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a focused workbench, calm and practical.
+   IDEA: an Illustrator artboard on graph paper — selection-blue paths with square anchor points.
+   PICTURE: the generator itself; a pen-path with anchors as the header mark.
+   COLOUR and TYPE: paper white, ink black, Illustrator selection blue #2a62ff; Sora for Latin titles, Hind Siliguri for Bengali.
+   LAYOUT: controls panel left, prompt cards right; stacks under 860px. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#121419);--grid:light-dark(#e9ecf3,#1d212a);--card:light-dark(#ffffff,#1a1d24);--ink:light-dark(#16181d,#eef0f4);--mute:light-dark(#5b6170,#a3a9b8);--line:light-dark(#d9dde6,#2c313c);--sel:#2a62ff;--selsoft:light-dark(#e8eeff,#1c2747);--ok:light-dark(#12804a,#4fd08f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.6 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,"Hind Siliguri",sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:22px 0 10px}
+.hd{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.hd svg{width:78px;height:44px;flex:none}
+.hd h1{font-size:clamp(24px,3.4vw,34px)}
+.hd p{margin:2px 0 0;color:var(--mute);font-size:15px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;min-height:44px;font-weight:600;color:var(--mute)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--sel)}
+</style>
+<header class="wrap">
+  <div class="hd">
+    <svg viewBox="0 0 78 44" aria-hidden="true"><path d="M6 36 C20 4, 40 4, 50 24 S70 40, 72 10" fill="none" stroke="var(--sel)" stroke-width="2"/><line x1="20" y1="4" x2="6" y2="36" stroke="var(--sel)" stroke-width="1" opacity=".5"/><circle cx="20" cy="4" r="2.5" fill="var(--sel)"/><rect x="3" y="33" width="6" height="6" fill="var(--card)" stroke="var(--sel)" stroke-width="1.5"/><rect x="47" y="21" width="6" height="6" fill="var(--sel)"/><rect x="69" y="7" width="6" height="6" fill="var(--card)" stroke="var(--sel)" stroke-width="1.5"/></svg>
+    <div><h1>ভেক্টর ড্র প্রম্পট স্টুডিও</h1><p>AI দিয়ে রেফারেন্স ছবি বানান, তারপর Illustrator-এ হাতে এঁকে নিন</p></div>
+  </div>
+  <nav role="tablist">
+    <button role="tab" data-t="gen" aria-selected="true">প্রম্পট জেনারেটর</button>
+    <button role="tab" data-t="lib" aria-selected="false">লাইব্রেরি <span id="libN"></span></button>
+    <button role="tab" data-t="chk" aria-selected="false">আপলোড চেকলিস্ট</button>
+    <button role="tab" data-t="cal" aria-selected="false">উৎসব ক্যালেন্ডার</button>
+  </nav>
+</header>
+
+<style>
+.view{display:none;padding:22px 0 60px}.view.on{display:block}
+.gen{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.gen{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+@media(min-width:861px){.panel{position:sticky;top:12px}}
+.lbl{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}.lbl:first-child{margin-top:0}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cats button,.seg button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 8px;min-height:44px;text-align:start;font-size:14px;line-height:1.3}
+.cats button[aria-pressed=true],.seg button[aria-pressed=true]{border-color:var(--sel);background:var(--selsoft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--sel)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;text-align:center}
+select,input[type=text]{width:100%;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.go{width:100%;margin-top:18px;min-height:50px;border:0;border-radius:10px;background:var(--sel);color:#fff;font-weight:700;font-size:17px}
+.row{display:flex;gap:6px}.row select{flex:1}.row button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 12px}
+</style>
+<main class="wrap">
+<section class="view on" id="v-gen">
+  <div class="gen">
+    <form class="panel" id="f">
+      <span class="lbl">১. ক্যাটাগরি</span>
+      <div class="cats" id="cats"></div>
+      <label class="lbl" for="subj">২. বিষয়</label>
+      <div class="row"><select id="subj"></select><button type="button" id="rnd" aria-label="এলোমেলো বিষয়">এলোমেলো</button></div>
+      <input type="text" id="topic" placeholder="অথবা নিজের টপিক লিখুন (ইংরেজিতে)" style="margin-top:6px">
+      <p class="hint">নিজের টপিক দিলে সব প্রম্পট সেই টপিকে হবে।</p>
+      <span class="lbl">৩. স্টাইল</span>
+      <div class="seg" id="style"></div>
+      <span class="lbl">৪. আঁকার কঠিনতা</span>
+      <div class="seg" id="level"></div>
+      <span class="lbl" id="compL">৫. ডিজাইনের অবস্থান</span>
+      <div class="seg" id="comp"></div>
+      <label class="lbl" for="ratio">৬. অনুপাত</label>
+      <select id="ratio"><option>16:9</option><option>1:1</option><option>4:3</option><option>3:2</option></select>
+      <span class="lbl">৭. কয়টা প্রম্পট</span>
+      <div class="seg" id="count"></div>
+      <button class="go" type="submit">প্রম্পট তৈরি করুন</button>
+    </form>
+
+<style>
+.out-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.out-h h2{font-size:22px}
+.ghost{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;min-height:44px;font-weight:600;font-size:14px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 16px 12px;margin-bottom:14px}
+.card::before,.card::after{content:"";position:absolute;width:7px;height:7px;background:var(--card);border:1.5px solid var(--sel);top:-4px;left:-4px}
+.card::after{left:auto;right:-4px}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;color:var(--sel);margin-bottom:6px}
+.ptxt{font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.6;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acts button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;min-height:40px;font-size:14px;font-weight:600}
+.acts .pri{background:var(--sel);color:#fff;border-color:var(--sel)}
+details{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+summary{cursor:pointer;font-weight:700;font-size:15px;min-height:32px}
+details ol{margin:6px 0 0;padding-inline-start:22px;font-size:15px}details li{margin:4px 0}
+.empty{border:1.5px dashed var(--line);border-radius:12px;padding:36px 20px;text-align:center;color:var(--mute);background:var(--card)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:30px;font-weight:600;transition:transform .25s;z-index:9}
+.toast.on{transform:translateX(-50%) translateY(0)}
+</style>
+    <div>
+      <div class="out-h"><h2 id="outT">প্রম্পট</h2><button class="ghost" id="copyAll" hidden>সব কপি করুন</button></div>
+      <div id="out"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-lib">
+  <div class="out-h"><h2>সেভ করা প্রম্পট</h2><div class="acts" style="margin:0"><button id="libCopy">সব কপি করুন</button><button id="libClear">সব মুছুন</button></div></div>
+  <div id="lib"></div>
+</section>
+
+<style>
+.chk{max-width:760px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.grp h3{font-size:17px;margin-bottom:6px}
+.grp label{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.grp label:first-of-type{border-top:0}
+.grp input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--sel)}
+.grp input:checked+span{color:var(--mute);text-decoration:line-through}
+.prog{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 18px}.prog i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+</style>
+<section class="view" id="v-chk">
+  <div class="chk">
+    <div class="out-h"><h2>আপলোডের আগে চেক করুন</h2><button class="ghost" id="chkReset">নতুন ফাইলের জন্য রিসেট</button></div>
+    <div><span id="chkTxt"></span><div class="prog"><i id="chkBar"></i></div></div>
+    <div id="chk"></div>
+  </div>
+</section>
+
+<style>
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-inline-start:5px solid var(--line)}
+.ev.now{border-inline-start-color:#e5484d}.ev.soon{border-inline-start-color:#f5a524}.ev.later{border-inline-start-color:var(--ok)}
+.ev h3{font-size:17px}.ev .d{color:var(--mute);font-size:14px;white-space:nowrap}
+.ev .u{font-weight:700;margin-top:6px}.ev .ideas{font-size:14px;color:var(--mute);margin-top:4px}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:14px}
+.key b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+</style>
+<section class="view" id="v-cal">
+  <div class="out-h"><h2>কখন কোন ডিজাইন আপলোড করবেন</h2></div>
+  <p class="hint" style="margin:-4px 0 10px">উৎসবের প্রায় ৭৫ দিন আগে আপলোড করার লক্ষ্য রাখুন, কারণ রিভিউ হতে সময় লাগে আর ক্রেতারা আগেভাগে ডিজাইন খোঁজেন। ইসলামি উৎসবের তারিখগুলো চাঁদ দেখার ওপর নির্ভর করে, তাই আনুমানিক।</p>
+  <div class="key"><span><b style="background:#e5484d"></b>এখনই আপলোড করুন</span><span><b style="background:#f5a524"></b>শিগগির শুরু করুন</span><span><b style="background:var(--ok)"></b>হাতে সময় আছে</span></div>
+  <div class="cal" id="cal"></div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const NOFACE='Any people appear as faceless flat figures with no facial features, shown from behind or with simple blank heads.';
+const CATS=[
+{id:'icon',bn:'আইকন সেট',comp:false,subs:['online shopping','cyber security','cloud computing','healthcare','education','finance and banking','digital marketing','travel','food delivery','smart home','ecology and recycling','fitness'],
+ vars:['a cohesive set of 9 icons arranged in a neat 3x3 grid with equal spacing','a cohesive set of 6 icons arranged in a 3x2 grid with equal spacing','a cohesive set of 12 icons arranged in a 4x3 grid with equal spacing','a single large hero icon centered with generous margin'],
+ lead:'Flat vector icon design about {s}:',rule:'Every icon uses the same stroke weight, the same corner radius, the same visual size inside an invisible square, and is built from basic shapes such as circles, rounded rectangles and simple curves.',bg:'Isolated on a pure white background.',
+ guide:['প্রথমে একটা আইকনের জন্য ৬৪×৬৪ px-এর একটা বর্গ গাইড বানান, এটা সব আইকনের মাপ ঠিক রাখবে।','Rectangle আর Ellipse দিয়ে মূল আকার আঁকুন, Direct Selection (A) দিয়ে কোণা গোল করুন।','Shape Builder (Shift+M) দিয়ে আকার জোড়া দিন, Alt চেপে বাড়তি অংশ কাটুন।','সব আইকনে একই Stroke পুরুত্ব রাখুন, তারপর Object > Expand।','একটা আইকন শেষ হলে Alt চেপে টেনে কপি করে পরেরটা শুরু করুন।']},
+{id:'pattern',bn:'সিমলেস প্যাটার্ন',comp:false,subs:['tropical leaves','geometric shapes','retro groovy flowers','kitchen and cooking items','cute animals','abstract wavy lines','school supplies','fruits','stars and moons','polka dots and confetti','Islamic geometric stars','coffee and cafe'],
+ vars:['evenly scattered motifs with balanced spacing','a tossed layout with motifs rotated at different angles','a neat half-drop repeat layout','a dense but tidy all-over layout'],
+ lead:'Seamless repeating vector pattern tile of {s}:',rule:'Motifs are simple bold shapes with no overlap at the tile edges so the tile repeats perfectly, every motif built from a few clean shapes.',bg:'Solid flat single-color background, square format tile.',
+ guide:['একটা বর্গাকার আর্টবোর্ডে ৩–৫টা মোটিফ আলাদা করে আঁকুন।','সব মোটিফ সিলেক্ট করে Object > Pattern > Make চাপুন।','Tile Type দিয়ে Grid বা Brick বেছে নিন, মোটিফ সরিয়ে ফাঁকা জায়গা সমান করুন।','Done চাপলে প্যাটার্নটা Swatches-এ জমা হবে, একটা বড় Rectangle-এ সেটা ফিল করে দেখুন।','জমা দেওয়ার আগে ৩×৩ করে সাজিয়ে দেখে নিন জোড়ার দাগ বোঝা যায় কিনা।']},
+{id:'char',bn:'ক্যারেক্টার ও মাসকট',comp:true,subs:['a cute cat','a friendly robot','a happy coffee cup','a smiling strawberry','a chubby penguin','a cartoon cow','a little delivery box','a cheerful sun','a sleepy panda','a brave tooth','a funny avocado','a playful dog'],
+ vars:['a full-body character standing in a simple pose','the character waving one hand happily','the character in a set of 4 poses arranged in a row','the character jumping with a small motion line'],
+ lead:'Cute flat vector mascot character of {s}:',rule:'Rounded chunky body made of simple ovals and circles, short limbs, simple dot eyes and a small curved smile, no fingers detail, no fur or hair strands.',bg:'Isolated on a pure white background.',
+ guide:['শরীর আর মাথা Ellipse দিয়ে আঁকুন, Direct Selection দিয়ে আকার একটু বদলান।','হাত-পা Rounded Rectangle বা Pen দিয়ে আঁকুন, Shape Builder দিয়ে শরীরের সাথে জোড়া দিন।','চোখ ছোট Ellipse, হাসি Arc Tool বা Pen দিয়ে একটা কার্ভ।','গাল আর হাইলাইট আলাদা ছোট আকার দিয়ে দিন।','ভিন্ন পোজের জন্য হাত-পা আলাদা লেয়ারে রাখুন, Rotate Tool (R) দিয়ে ঘোরান।']},
+{id:'scene',bn:'সিন ও কনসেপ্ট',comp:true,subs:['remote work from home','team brainstorming','online shopping','data security','cloud computing','digital marketing growth','online learning','mobile banking','customer support','startup launch','teamwork success','time management'],
+ vars:['a desk setup with a laptop with a blank screen and no logo, plants and a few floating interface cards','a large smartphone seen from the front with simple floating icons around it','faceless figures interacting with oversized simple objects','a central symbolic object with small supporting elements around it'],
+ lead:'Flat vector concept illustration of {s}:',rule:NOFACE+' Objects are simplified into clear geometric shapes, laptops and phones have no logo or brand name, phones shown from the front only.',bg:'Pure white background with one simple soft blob shape behind the subject.',
+ guide:['পুরো সিনকে ৩টা লেয়ারে ভাগ করুন: পেছনের ব্লব, মূল বস্তু, ছোট উপাদান।','পেছনের ব্লব Pen দিয়ে কম পয়েন্টে আঁকুন।','ল্যাপটপ, ফোন, টেবিল Rounded Rectangle দিয়ে বানান।','মানুষের শরীর সরল আকারে আঁকুন, মুখে কোনো ফিচার দেবেন না।','শেষে ছোট আইকন আর ভাসমান কার্ডগুলো যোগ করুন।']},
+{id:'bg',bn:'ব্যাকগ্রাউন্ড',comp:false,subs:['abstract flowing waves','organic blob shapes','retro sunburst','layered paper cut hills','geometric memphis shapes','minimal curved lines','overlapping circles','mountain landscape','corporate abstract corners','dotted halftone circles'],
+ vars:['shapes concentrated on the left side with empty space on the right','shapes framing the corners with a clean empty center','layered shapes along the bottom edge with open space above','a balanced composition across the whole frame'],
+ lead:'Flat vector background design of {s}:',rule:'Built from large smooth shapes with very few anchor points, clean overlapping layers, no tiny details.',bg:'Plenty of clean empty area for text.',
+ guide:['প্রথমে আর্টবোর্ডের মাপে একটা Rectangle দিয়ে বেস রঙ দিন।','বড় ঢেউ বা ব্লব Pen দিয়ে কম পয়েন্টে আঁকুন।','একই আকার কপি করে ছোট-বড় করে লেয়ার বানান।','আর্টবোর্ডের বাইরে বেরিয়ে যাওয়া অংশ Clipping Mask (Ctrl+7) দিয়ে কাটুন।','মাস্ক বাদ দিতে চাইলে Pathfinder > Crop ব্যবহার করুন।']},
+{id:'bot',bn:'বোটানিক্যাল',comp:true,subs:['monstera leaves','eucalyptus branches','wildflowers','palm leaves','succulents','lotus flowers','olive branch','autumn leaves','cactus','rose stems','fern leaves','tulips'],
+ vars:['a single elegant arrangement','a decorative corner frame','a set of 8 separate elements spread out','a round wreath with an empty center'],
+ lead:'Flat vector botanical illustration of {s}:',rule:'Leaves and petals built from simple pointed ovals and smooth curves, one clean vein line per leaf, no texture.',bg:'Isolated on a pure white background.',
+ guide:['একটা পাতা Ellipse দিয়ে আঁকুন, Anchor Point Tool দিয়ে দুই মাথা চোখা করুন।','শিরা Pen দিয়ে একটা লাইন, তারপর Minus Front দিয়ে কেটে নিন।','একই পাতা কপি করে Rotate আর Scale করে ডাল সাজান।','ডাঁটা Pen দিয়ে একটা মসৃণ কার্ভ, Stroke Expand করুন।','রিথ বানাতে Rotate Tool-এ Alt চেপে কেন্দ্র ঠিক করে Copy চাপুন।']},
+{id:'poster',bn:'পোস্টার ও ফ্লায়ার',comp:true,subs:['summer music festival','jazz night concert','coffee shop opening','yoga class','book fair','food festival','travel adventure','fitness challenge','art exhibition','farmers market'],
+ vars:['a bold central illustration with a large empty area for the title','a top illustration with an empty lower half for text','a big simple silhouette composition','a retro badge style layout'],
+ lead:'Flat vector poster layout illustration for {s}:',rule:NOFACE+' Large simple shapes, strong silhouettes, empty placeholder area where text will be added later, no actual words.',bg:'Solid flat background color.',
+ guide:['পোস্টারের মাপ ঠিক করুন, যেমন A4 পোর্ট্রেট।','বড় সিলুয়েট আর মূল আকারগুলো আগে আঁকুন।','টেক্সটের জায়গা খালি রাখুন। পরে Type Tool দিয়ে নিজে লেখা বসাবেন।','লেখা বসালে Type > Create Outlines করুন।','সব শেষে Object > Expand আর Clean Up চালান।']},
+{id:'doodle',bn:'ডুডল ও হ্যান্ড-ড্রন',comp:false,subs:['hearts','arrows and underlines','stars and sparkles','speech bubbles','coffee and breakfast','school supplies','weather symbols','travel items','party elements','social media symbols'],
+ vars:['a set of 16 doodles spread evenly','a set of 9 doodles in a loose grid','a set of 20 small doodles scattered','a set of 12 doodles in rows'],
+ lead:'Hand-drawn doodle vector set of {s}:',rule:'Single-weight black marker lines with slightly imperfect hand-drawn charm, open shapes, very few fills, every doodle separated with clear space.',bg:'Isolated on a pure white background.',
+ guide:['Paintbrush Tool (B) বা Pen দিয়ে আঁকুন, Fidelity কিছুটা Smooth-এর দিকে রাখুন।','Stroke Profile দিয়ে লাইনের মাথা সরু করুন, হাতে আঁকা ভাব আসবে।','প্রতিটা ডুডল আলাদা Group (Ctrl+G) করুন।','সব লাইন Object > Expand Appearance তারপর Expand।','Object > Path > Simplify দিয়ে বাড়তি পয়েন্ট কমান।']},
+{id:'logo',bn:'লোগো এলিমেন্ট ও ব্যাজ',comp:false,subs:['coffee shop badge','mountain outdoor emblem','bakery label','leaf eco symbol','abstract letter-free monogram shape','fitness badge','pet shop emblem','vintage camping label','honey label','tech abstract symbol'],
+ vars:['a round badge emblem','a shield shaped emblem','a minimal standalone symbol','a set of 4 variations of the symbol'],
+ lead:'Minimal flat vector logo element of a {s}:',rule:'Generic and original design, no real brand, no letters or words, perfectly symmetrical where possible, built from circles, lines and simple geometric cuts.',bg:'Isolated on a pure white background.',
+ guide:['Smart Guides (Ctrl+U) চালু রাখুন, সব কিছু কেন্দ্রে মেলাতে সুবিধা হবে।','বাইরের আকার Ellipse বা Polygon দিয়ে আঁকুন।','ভেতরের প্রতীক অর্ধেক আঁকুন, তারপর Reflect Tool (O) দিয়ে উল্টো কপি করুন।','Pathfinder > Unite আর Minus Front দিয়ে কাট-আউট বানান।','কোনো আসল ব্র্যান্ডের মতো যেন না দেখায়, খেয়াল রাখুন।']},
+{id:'info',bn:'ইনফোগ্রাফিক',comp:true,subs:['business process steps','timeline','growth statistics','comparison','cycle diagram','pyramid levels','roadmap','pie chart elements','checklist','funnel'],
+ vars:['4 steps connected with arrows in a horizontal row','5 labeled blocks without words arranged vertically','a circular layout with 6 segments','a set of mixed chart elements and icons'],
+ lead:'Flat vector infographic template of a {s}:',rule:'Clean geometric blocks, simple number-free placeholder shapes, small simple icons inside each block, empty bars where text will go, no actual words or numbers.',bg:'Pure white background.',
+ guide:['একটা ব্লক আঁকুন, তারপর Ctrl+D দিয়ে সমান দূরত্বে কপি করুন।','বৃত্তাকার লেআউটের জন্য Pie আকার Pathfinder দিয়ে ভাগ করুন।','তীর Pen দিয়ে আঁকুন, Stroke-এ Arrowhead দিন, পরে Expand।','Align প্যানেল দিয়ে সব সমান দূরত্বে সাজান।','লেখার জায়গায় শুধু ফাঁকা Rounded Rectangle রাখুন।']},
+{id:'fest',bn:'উৎসব ও সিজনাল',comp:true,subs:['Eid Mubarak crescent and lanterns','Ramadan Kareem mosque silhouette','Christmas tree and gifts','Valentine hearts','Halloween pumpkins','Happy New Year fireworks','Easter eggs','Mother\'s Day flowers','Diwali lamps','Chinese New Year lanterns','Black Friday sale tags','back to school'],
+ vars:['a greeting card composition','a set of 9 separate festive elements','a decorative border frame with empty center','a banner composition'],
+ lead:'Flat vector festive illustration of {s}:',rule:NOFACE+' Decorations are built from simple geometric shapes, clean stars and smooth curves, empty space where a greeting can be added later, no actual words.',bg:'Solid flat background color.',
+ guide:['মূল উপাদান, যেমন চাঁদ বা গাছ, প্রথমে আঁকুন: Ellipse আর Minus Front।','লণ্ঠন বা সাজসজ্জার একটা আঁকুন, কপি করে ছোট-বড় করুন।','তারা Star Tool দিয়ে, কোণা একটু গোল করুন।','মসজিদের সিলুয়েট Reflect Tool দিয়ে অর্ধেক এঁকে উল্টে নিন।','গ্রিটিং লেখার জায়গা খালি রাখুন।']}
+];
+const STY={flat:['ফ্ল্যাট','flat design with solid color fills and no outlines'],outline:['আউটলাইনসহ ফ্ল্যাট','flat design with solid color fills and bold clean dark outlines of equal thickness on every shape, rounded line caps'],line:['লাইন আর্ট','monoline line art with one consistent stroke weight, rounded caps and joins, no fills or only one accent fill'],geo:['জ্যামিতিক','geometric style built only from circles, triangles, squares and arcs, sharp precise construction'],retro:['রেট্রো','retro mid-century flat style with simple bold shapes and a slightly muted look']};
+const LV={easy:['সহজ','Very simple, maximum 10 to 15 large shapes in total, beginner friendly to redraw by hand.'],mid:['মাঝারি','Moderate detail, around 20 to 40 clean shapes, every shape clearly separated.'],hard:['বিস্তারিত','Rich but orderly detail, still made of clean separate shapes with no tiny fragments.']};
+const COMP={left:['বাম পাশে','Composition placed on the left side of the frame with empty clean copy space on the right.'],right:['ডান পাশে','Composition placed on the right side of the frame with empty clean copy space on the left.'],center:['মাঝখানে','Composition centered in the frame with even margins.']};
+const COMMON='Limited to 4 or 5 flat solid colors. No gradients, no shadows, no glow, no texture, no noise, no 3D, no photorealism, no blur, no text or letters, no logos or brand names.';
+const GSTART='Template লেয়ার: ছবি Place করে Layers-এ ডাবল-ক্লিক > Template টিক দিন, উপরে নতুন লেয়ারে আঁকুন।';
+const GEND='শেষে Template লেয়ার মুছুন, Object > Expand, Object > Path > Clean Up, তারপর EPS হিসেবে সেভ।';
+
+const st=store.get('vds.opts',{});
+const o={cat:st.cat||'icon',style:st.style||'outline',level:st.level||'easy',comp:st.comp||'left',count:st.count||5};
+const cat=()=>CATS.find(c=>c.id===o.cat)||CATS[0];
+let cur=[];
+
+function seg(el,obj,key,lab){$(el).innerHTML=Object.entries(obj).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${o[key]==k}">${lab?lab(v):v[0]}</button>`).join('');
+ $(el).onclick=e=>{const b=e.target.closest('button');if(!b)return;o[key]=isNaN(+b.dataset.k)?b.dataset.k:+b.dataset.k;save();seg(el,obj,key,lab)}}
+function save(){store.set('vds.opts',o)}
+function drawCats(){$('#cats').innerHTML=CATS.map(c=>`<button type="button" data-k="${c.id}" aria-pressed="${o.cat==c.id}">${c.bn}</button>`).join('');
+ $('#subj').innerHTML=cat().subs.map((s,i)=>`<option value="${i}">${esc(s)}</option>`).join('');
+ const showC=cat().comp;$('#comp').style.display=$('#compL').style.display=showC?'':'none'}
+$('#cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;o.cat=b.dataset.k;save();drawCats()};
+$('#rnd').onclick=()=>{$('#subj').value=Math.floor(Math.random()*cat().subs.length)};
+
+function build(c,subj,i){
+ const v=c.vars[i%c.vars.length];
+ const comp=c.comp?COMP[o.comp][1]:'';
+ return [c.lead.replace('{s}',subj),v+',',STY[o.style][1]+'.',c.rule,LV[o.level][1],COMMON,comp,c.bg,'Sharp focus, crisp clean edges, high resolution, '+($('#ratio').value)+' aspect ratio, perfect as a clean reference to redraw manually in Adobe Illustrator.'].filter(Boolean).join(' ').replace(/\s+/g,' ');
+}
+function gen(){
+ const c=cat(),own=$('#topic').value.trim(),start=+$('#subj').value||0;
+ cur=Array.from({length:o.count},(_,i)=>{const s=own||c.subs[(start+i)%c.subs.length];return{cat:c.id,subj:s,text:build(c,s,i)}});
+ render();
+}
+function card(p,i,lib){const c=CATS.find(x=>x.id===p.cat)||CATS[0];
+ return `<article class="card"><span class="tag">${c.bn} · ${esc(p.subj)}</span><p class="ptxt">${esc(p.text)}</p>
+ <div class="acts"><button class="pri" data-a="copy" data-i="${i}">কপি</button>${lib?`<button data-a="del" data-i="${i}">মুছুন</button>`:`<button data-a="save" data-i="${i}">সেভ</button>`}</div>
+ <details><summary>Illustrator-এ আঁকার গাইড</summary><ol><li>${GSTART}</li>${c.guide.map(g=>`<li>${g}</li>`).join('')}<li>${GEND}</li></ol></details></article>`}
+function render(){
+ $('#outT').textContent=cur.length?`${cur.length}টি প্রম্পট · ${cat().bn}`:'প্রম্পট';
+ $('#copyAll').hidden=!cur.length;
+ $('#out').innerHTML=cur.length?cur.map((p,i)=>card(p,i,false)).join(''):`<div class="empty">বাম পাশ থেকে ক্যাটাগরি আর অপশন বেছে <b>প্রম্পট তৈরি করুন</b> চাপুন।<br>প্রতিটা প্রম্পটের নিচে Illustrator-এ আঁকার ধাপগুলোও পাবেন।</div>`}
+$('#f').onsubmit=e=>{e.preventDefault();gen();if(innerWidth<861)$('#outT').scrollIntoView({behavior:'smooth'})};
+
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1800)}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('কপি হয়েছে')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('কপি হয়েছে')}catch(_){toast('কপি করা গেল না, হাতে সিলেক্ট করুন')}a.remove()}}
+let lib=store.get('vds.lib',[]);
+function drawLib(){$('#libN').textContent=lib.length?`(${lib.length})`:'';
+ $('#lib').innerHTML=lib.length?lib.map((p,i)=>card(p,i,true)).join(''):'<div class="empty">এখনো কিছু সেভ করা হয়নি। জেনারেটরে প্রম্পটের নিচে <b>সেভ</b> চাপুন।</div>'}
+$('#out').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=cur[b.dataset.i];
+ if(b.dataset.a=='copy')copy(p.text);
+ if(b.dataset.a=='save'){if(!lib.some(x=>x.text===p.text)){lib.unshift({...p,at:Date.now()});store.set('vds.lib',lib);drawLib()}b.textContent='সেভ হয়েছে';b.disabled=true}};
+$('#lib').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
+ if(b.dataset.a=='copy')copy(lib[i].text);
+ if(b.dataset.a=='del'){lib.splice(i,1);store.set('vds.lib',lib);drawLib()}};
+$('#copyAll').onclick=()=>copy(cur.map((p,i)=>`${i+1}. ${p.text}`).join('\n\n'));
+$('#libCopy').onclick=()=>lib.length&&copy(lib.map((p,i)=>`${i+1}. ${p.text}`).join('\n\n'));
+let armed=false;$('#libClear').onclick=e=>{if(!lib.length)return;if(!armed){armed=true;e.target.textContent='নিশ্চিত? আবার চাপুন';setTimeout(()=>{armed=false;e.target.textContent='সব মুছুন'},3000);return}lib=[];store.set('vds.lib',lib);drawLib();armed=false;e.target.textContent='সব মুছুন'};
+
+const CHK=[['রেফারেন্স ছবি',['ছবিতে কোনো ব্র্যান্ড, লোগো বা পরিচিত কার্টুন ক্যারেক্টার নেই','ছবিটা হুবহু না এঁকে ভুলগুলো ঠিক করে নিজের মতো উন্নত করেছি']],
+['আঁকা ও পরিষ্কার',['Template লেয়ার মুছে ফেলেছি','সব Stroke আর Appearance এক্সপ্যান্ড করা (Object > Expand)','Object > Path > Clean Up চালিয়েছি, আলগা পয়েন্ট নেই','বাড়তি পয়েন্ট কমিয়েছি (Simplify), পাথ মসৃণ','লুকানো বা খালি লেয়ার নেই, সব অবজেক্ট আর্টবোর্ডের ভেতরে','কোনো Raster ছবি বা Embedded ইমেজ ফাইলে নেই','লেখা থাকলে Create Outlines করা']],
+['প্যাটার্ন হলে',['টাইলটা ৩×৩ সাজিয়ে দেখেছি, জোড়ার দাগ নেই','Swatches-এ প্যাটার্ন সেভ করে একটা Rectangle-এ ফিল করা']],
+['ফাইল ও আপলোড',['ফাইল EPS (Illustrator 10 বা পরের) অথবা AI ফরম্যাটে সেভ','আর্টবোর্ড যথেষ্ট বড় (আইকন ও এলিমেন্টের জন্য কমপক্ষে 1000×1000 px, সিনের জন্য 1200×1200 px)','একই ডিজাইনের শুধু রঙ বা দিক বদলানো কপি একসাথে জমা দিচ্ছি না','AI রেফারেন্সের খুব কাছাকাছি হলে "Created using generative AI" টিক দিয়েছি']]];
+let ck=store.get('vds.chk',{});
+function drawChk(){let n=0,d=0;$('#chk').innerHTML=CHK.map(([h,items],g)=>`<div class="grp"><h3>${h}</h3>${items.map((t,j)=>{const id=g+'-'+j;n++;if(ck[id])d++;return `<label><input type="checkbox" data-id="${id}" ${ck[id]?'checked':''}><span>${t}</span></label>`}).join('')}</div>`).join('');
+ $('#chkTxt').textContent=`${d} / ${n} সম্পন্ন`+(d===n?' — আপলোডের জন্য প্রস্তুত!':'');$('#chkBar').style.width=(d/n*100)+'%'}
+$('#chk').onchange=e=>{ck[e.target.dataset.id]=e.target.checked;store.set('vds.chk',ck);drawChk()};
+$('#chkReset').onclick=()=>{ck={};store.set('vds.chk',ck);drawChk()};
+
+const EV=[['নববর্ষ','01-01','আতশবাজি, ঘড়ি, কনফেটি'],['চাইনিজ নববর্ষ','2027-02-06','লণ্ঠন, ঘোড়ার বছর, মেঘ'],['ভ্যালেন্টাইনস ডে','02-14','হার্ট, গোলাপ, কার্ড'],['রমজান শুরু (আনুমানিক)','2027-02-08','মসজিদ, চাঁদ, লণ্ঠন, ইফতার'],['ঈদুল ফিতর (আনুমানিক)','2027-03-10','চাঁদ-তারা, লণ্ঠন, উপহার'],['ইস্টার','2027-03-28','ডিম, খরগোশ, ফুল'],['পহেলা বৈশাখ','04-14','আলপনা, ঢোল, ইলিশ, মেলা'],['আর্থ ডে','04-22','পৃথিবী, পাতা, রিসাইকেল'],['মা দিবস','2027-05-09','ফুল, কার্ড, হার্ট'],['ঈদুল আজহা (আনুমানিক)','2027-05-17','গরু, ছাগল, চাঁদ, মসজিদ'],['গ্রীষ্ম','06-21','সূর্য, সমুদ্র, ফল, আইসক্রিম'],['ব্যাক টু স্কুল','08-15','বই, পেনসিল, ব্যাগ'],['হ্যালোইন','10-31','কুমড়া, বাদুড়, ভূত'],['দীপাবলি (আনুমানিক)','2027-10-29','প্রদীপ, রঙ্গোলি'],['ব্ল্যাক ফ্রাইডে','2027-11-26','সেল ট্যাগ, শপিং ব্যাগ'],['ক্রিসমাস','12-25','গাছ, উপহার, স্নোফ্লেক']];
+function drawCal(){const t=new Date();t.setHours(0,0,0,0);
+ const list=EV.map(([n,d,ideas])=>{let dt;if(d.length===5){const[m,dd]=d.split('-').map(Number);dt=new Date(t.getFullYear(),m-1,dd);if(dt<t)dt=new Date(t.getFullYear()+1,m-1,dd)}else{const[y,m,dd]=d.split('-').map(Number);dt=new Date(y,m-1,dd)}
+  const up=new Date(dt);up.setDate(up.getDate()-75);return{n,dt,up,ideas,left:Math.round((up-t)/864e5)}}).filter(x=>x.dt>=t).sort((a,b)=>a.dt-b.dt);
+ const f=d=>d.toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'});
+ $('#cal').innerHTML=list.map(x=>{const cls=x.left<=0?'now':x.left<=30?'soon':'later';const msg=x.left<=0?'এখনই আপলোড শুরু করুন':`আপলোড শুরু: ${x.left} দিন পর`;
+  return `<div class="ev ${cls}"><h3>${x.n}</h3><div class="d">${f(x.dt)}</div><div class="u">${msg}</div><div class="ideas">আইডিয়া: ${x.ideas}</div></div>`}).join('')}
+
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.t));store.set('vds.tab',b.dataset.t)};
+
+drawCats();seg('#style',STY,'style');seg('#level',LV,'level');seg('#comp',COMP,'comp');
+seg('#count',{1:['১'],5:['৫'],10:['১০']},'count');
+render();drawLib();drawChk();drawCal();
+const tab=store.get('vds.tab','gen');const tb=document.querySelector(`nav button[data-t="${tab}"]`);if(tb&&tab!=='gen')tb.click();
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
